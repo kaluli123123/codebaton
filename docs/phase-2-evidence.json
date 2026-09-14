@@ -1,0 +1,76 @@
+{
+  "date": "2026-09-14",
+  "runtime": "Node.js 24.19.0",
+  "reference": "codex-astra-luna-orchestrator/scripts/token_usage.py",
+  "realCodexVersion": "0.153.4",
+  "parity": "exact per-thread per-model token fields and response counts",
+  "threads": [
+    {
+      "role": "root",
+      "responses": 27,
+      "tokens": 844443
+    },
+    {
+      "role": "explorer",
+      "responses": 6,
+      "tokens": 231049
+    },
+    {
+      "role": "researcher",
+      "responses": 4,
+      "tokens": 166403
+    },
+    {
+      "role": "worker",
+      "responses": 7,
+      "tokens": 273990
+    },
+    {
+      "role": "tester",
+      "responses": 6,
+      "tokens": 230332
+    },
+    {
+      "role": "reviewer",
+      "responses": 4,
+      "tokens": 151273
+    }
+  ],
+  "total": {
+    "input_tokens": 1885241,
+    "cached_input_tokens": 1705984,
+    "output_tokens": 12249,
+    "reasoning_output_tokens": 5584,
+    "total_tokens": 1897490,
+    "responses": 54,
+    "costUsd": null
+  },
+  "fixtureTotalTokens": 162227,
+  "fixtureCostExampleUsd": 0.091002,
+  "limits": [
+    "Historical logs were inspected; no new model task was executed.",
+    "Model availability and current sandbox enforcement remain unverified.",
+    "Current fingerprints are not bound to historical runs."
+  ],
+  "tests": {
+    "command": "npm test",
+    "passed": 55,
+    "failed": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0
+  },
+  "builtCliSmoke": [
+    "init",
+    "doctor",
+    "fixed observed match",
+    "usage JSON",
+    "clean dry-run",
+    "edited role rejected by fixed",
+    "clean preserves edited files and baton.yaml"
+  ],
+  "realLogWarnings": [],
+  "crossReview": "Red and blue approved; no blocking findings remain in the scoped delivery.",
+  "privacy": "Historical session identifiers omitted. Published fixtures use pseudonymous identifiers; quota reset metadata is removed."
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-09-14",
+  "scope": "Codex and Claude Code offline configuration adapters",
+  "versions": {
+    "node": "24.19.0",
+    "codex": "0.153.4",
+    "claudeCode": "2.1.270"
+  },
+  "tests": {
+    "command": "npm test",
+    "passed": 80,
+    "failed": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0
+  },
+  "nativeValidation": {
+    "command": "claude --setting-sources \"\" plugin validate <temporary .claude/agents> --json --strict",
+    "isolatedNativeConfigHome": true,
+    "positiveExitCode": 0,
+    "negativeExitCode": 1,
+    "negativeFinding": "Same-directory invalid agent was named with a missing-description warning; strict mode rejected it.",
+    "scope": "File validation only, not runtime role/model/effort proof"
+  },
+  "builtCliSmoke": [
+    "Claude init then Codex init",
+    "Both offline doctors",
+    "Claude clean preserves edited Claude role",
+    "Codex role and fingerprint byte-identical after Claude clean",
+    "Shared YAML byte-identical after clean",
+    "Codex doctor still passes"
+  ],
+  "crossReview": "Independent red and blue approved, root final validation passed",
+  "noModelRequests": true,
+  "noGitWrites": true,
+  "noPublication": true,
+  "limitations": [
+    "Claude native starter inherits the session model; per-role model routing requires explicit platform overrides.",
+    "Claude runtime Fixed/online/log/usage checks are not implemented and are rejected explicitly.",
+    "Main Claude model/settings are untouched; no root agent is generated.",
+    "Model availability, effort enforcement and permission boundaries remain unverified.",
+    "Nonempty CLAUDE_CONFIG_DIR is explicitly rejected by this initial adapter.",
+    "Adding a settings namespace preserves unselected semantics/comments but may normalize YAML formatting."
+  ]
+}

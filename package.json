@@ -1,0 +1,46 @@
+{
+  "name": "codebaton",
+  "version": "0.1.0",
+  "description": "Pass the baton between models, inside one coding agent. Generates native Codex and Claude Code role files with platform-specific model declarations.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "baton": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/i18n",
+    "docs/dual-platform-guide.md",
+    "docs/ROADMAP.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "baton": "node src/cli/main.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "smol-toml": "^1.8.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.1",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaluli123123/codebaton.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kaluli123123/codebaton/issues"
+  },
+  "homepage": "https://github.com/kaluli123123/codebaton#readme"
+}
