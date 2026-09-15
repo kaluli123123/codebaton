@@ -70,6 +70,18 @@ export function inspectInstallation(cwd: string, global: boolean, fixed: boolean
       add(errors.length ? 'fail' : 'ok', `role ${role}`, errors.length ? errors.join('; ') : `${model ?? 'inherited'} / ${effort ?? 'inherited'}`);
     } catch (error) { add('fail', `role ${role}`, (error as Error).message); }
   }
+  const compare = (subject: string, actual: Declaration | undefined, expected: Declaration) => {
+    if (!actual) return;
+    for (const [key, field] of [['model', 'model'], ['effort', 'model_reasoning_effort']] as const) {
+      if (actual[key] !== null && actual[key] !== expected[key]) {
+        add(fixed ? 'fail' : 'warn', subject,
+          `YAML-vs-native drift: ${field} expected ${JSON.stringify(expected[key])}, actual ${JSON.stringify(actual[key])}`);
+      }
+    }
+  };
+  // Global config.toml is user-managed, not a generated profile artifact.
+  if (!global) compare('root', declarations.root, profile.root);
+  for (const role of profile.roles) compare(`role ${role.name}`, declarations[role.name], role);
   const artifacts = renderArtifacts(profile, layout);
   for (const artifact of artifacts.filter((a) => a.path.endsWith('SKILL.md') || a.kind === 'section')) {
     const subject = artifact.kind === 'section' ? 'AGENTS.md' : 'skill';

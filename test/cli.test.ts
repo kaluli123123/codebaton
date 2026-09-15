@@ -5,11 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'smol-toml';
+import { testEnvironment } from './environment.ts';
 
 const CLI = path.join(import.meta.dirname, '..', 'src', 'cli', 'main.ts');
 
 function baton(cwd: string, ...args: string[]) {
-  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], env: testEnvironment(cwd) });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 

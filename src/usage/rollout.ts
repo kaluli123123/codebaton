@@ -50,7 +50,7 @@ function metaFrom(file: string, row: ObjectValue): ThreadMeta | null {
     started: text(payload.timestamp) ?? text(row.timestamp) };
 }
 /** Reads only a bounded prefix, never an entire rollout. Identity is the first session_meta. */
-export function readMeta(file: string): ThreadMeta | null {
+export function readMeta(file: string, onReadError?: () => void): ThreadMeta | null {
   let fd: number | undefined;
   try {
     if (!lstatSync(file).isFile()) return null;
@@ -69,24 +69,46 @@ export function readMeta(file: string): ThreadMeta | null {
     }
     try { const row = object(JSON.parse(pending)); return row.type === 'session_meta' ? metaFrom(file, row) : null; } catch { /* Missing metadata is not a session. */ }
     return null;
-  } catch { return null; } finally { if (fd !== undefined) closeSync(fd); }
+  } catch { onReadError?.(); return null; } finally { if (fd !== undefined) closeSync(fd); }
+}
+export interface SessionDiscovery {
+  groups: Map<string, ThreadMeta[]>;
+  beforeSince: Map<string, ThreadMeta[]>;
+  warnings: string[];
 }
 export function collectSessions(dir: string, options: { since?: string } = {}): Map<string, ThreadMeta[]> {
+  return discoverSessions(dir, options).groups;
+}
+export function discoverSessions(dir: string, options: { since?: string } = {}): SessionDiscovery {
   validateSince(options.since);
+  const warnings: string[] = [];
+  const warn = (message: string): void => { if (!warnings.includes(message)) warnings.push(message); };
+  let rolloutFiles = 0;
   const unique = new Map<string, ThreadMeta>();
   function visit(directory: string): void {
     let entries;
-    try { entries = readdirSync(directory, { withFileTypes: true }); } catch { return; }
+    try { entries = readdirSync(directory, { withFileTypes: true }); } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      warn(directory === dir && code === 'ENOENT' ? 'Sessions directory is missing; usage is unverified'
+        : directory === dir && code === 'ENOTDIR' ? 'Sessions path is not a directory; usage is unverified'
+        : 'Cannot read sessions directory; discovery is incomplete');
+      return;
+    }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const file = path.join(directory, entry.name);
       if (entry.isDirectory()) visit(file);
       else if (entry.isFile() && entry.name.startsWith('rollout-') && entry.name.endsWith('.jsonl')) {
-        const meta = readMeta(file);
+        rolloutFiles++;
+        let readFailed = false;
+        const meta = readMeta(file, () => { readFailed = true; warn('Cannot read rollout metadata; discovery is incomplete'); });
+        if (!meta && !readFailed) warn('Invalid session metadata was skipped; discovery is incomplete');
         if (meta && !unique.has(meta.id)) unique.set(meta.id, meta);
       }
     }
   }
   visit(dir);
+  if (rolloutFiles === 0 && warnings.length === 0) warn('No rollout files found; usage is unverified');
+  else if (rolloutFiles > 0 && unique.size === 0) warn('No valid session metadata found; usage is unverified');
   function rootId(meta: ThreadMeta): string {
     if (meta.sessionId) return meta.sessionId;
     let current = meta; const seen = new Set<string>();
@@ -99,13 +121,14 @@ export function collectSessions(dir: string, options: { since?: string } = {}): 
   for (const meta of unique.values()) {
     const id = rootId(meta); const group = grouped.get(id) ?? []; group.push(meta); grouped.set(id, group);
   }
+  const beforeSince = new Map(grouped);
   for (const [id, group] of grouped) {
     group.sort((a, b) => a.id === id ? -1 : b.id === id ? 1 : (a.started ?? '').localeCompare(b.started ?? '') || a.id.localeCompare(b.id));
     const start = group.find(m => m.id === id)?.started ?? group[0]?.started;
     const startMillis = start ? Date.parse(start) : NaN;
     if (options.since && (!Number.isFinite(startMillis) || new Date(startMillis).toISOString().slice(0, 10) < options.since)) grouped.delete(id);
   }
-  return grouped;
+  return { groups: grouped, beforeSince, warnings };
 }
 export function parseTokens(value: unknown): TokenUsage {
   const input = object(value);

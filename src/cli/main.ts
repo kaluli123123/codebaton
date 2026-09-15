@@ -11,6 +11,7 @@ import { assertPlatform } from '../platform/claude.ts';
 import { runClaudeInit } from './claude-init.ts';
 import { runClaudeDoctor } from '../check/claude.ts';
 import { runClaudeClean } from './claude-clean.ts';
+import { claudeUsageInputError, runClaudeUsage } from './claude-usage.ts';
 
 function version(): string {
   const pkg = JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'package.json'), 'utf8')) as { version: string };
@@ -69,12 +70,18 @@ export async function main(argv: string[]): Promise<number> {
       }
     }
     const platform = assertPlatform(values.platform);
-    if (platform === 'claude' && (command === 'usage' || values.fixed !== undefined || values.online !== undefined || values['sessions-dir'] !== undefined)) {
+    if (platform === 'claude' && command === 'doctor' && (values.fixed !== undefined || values.online !== undefined || values['sessions-dir'] !== undefined)) {
       process.stderr.write(`baton: ${t('unsupportedClaude')}\n`);
       return 2;
     }
     const common = { t, cwd: process.cwd(), out: (line: string) => process.stdout.write(`${line}\n`) };
     if (platform === 'claude') {
+      if (command === 'usage') {
+        const options = { ...common, sessionsDir: values['sessions-dir'], since: values.since, json: !!values.json };
+        const inputError = claudeUsageInputError(options);
+        if (inputError) { process.stderr.write(`baton: ${inputError}\n`); return 2; }
+        return await runClaudeUsage(options);
+      }
       if (command === 'init') return await runClaudeInit({ ...common, profile: values.profile, global: !!values.global, yes: !!values.yes, dryRun: !!values['dry-run'], version: version() });
       if (command === 'doctor') return await runClaudeDoctor({ ...common, global: !!values.global });
       return await runClaudeClean({ ...common, global: !!values.global, yes: !!values.yes, dryRun: !!values['dry-run'], version: version() });

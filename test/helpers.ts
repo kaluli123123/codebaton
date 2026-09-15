@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { testEnvironment } from './environment.ts';
 
 const CLI = path.join(import.meta.dirname, '..', 'src', 'cli', 'main.ts');
 const FIXTURES = path.join(import.meta.dirname, 'fixtures', 'sessions');
@@ -16,7 +17,7 @@ export function baton(cwd: string, args: string[], env: NodeJS.ProcessEnv = {}) 
     cwd,
     encoding: 'utf8',
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: { ...process.env, ...env },
+    env: testEnvironment(cwd, env),
   });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }

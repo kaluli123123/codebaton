@@ -12,6 +12,7 @@ import { applyInstall, planInstall, sha256 } from '../src/generate/install.ts';
 import { resolveClaudePaths, readClaudeBaseline, writeClaudeFingerprint } from '../src/platform/claude.ts';
 import { ROLE_NAMES } from '../src/profile/types.ts';
 import type { ClaudeConfig } from '../src/profile/claude.ts';
+import { testEnvironment } from './environment.ts';
 
 function fixture(fixed = false) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'baton-claude-check-'));
@@ -141,10 +142,10 @@ require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'called');
   const cli = path.join(import.meta.dirname, '..', 'src', 'cli', 'main.ts');
   for (const args of [['doctor', '--online'], ['doctor', '--fixed'], ['doctor', '--sessions-dir', '/not-a-session-directory'], ['usage']]) {
     const result = spawnSync(process.execPath, [cli, '--platform', 'claude', ...args], {
-      cwd: dir, encoding: 'utf8', env: { ...process.env, BATON_CODEX: fakeCodex, CLAUDE_CONFIG_DIR: '/must-not-be-resolved' },
+      cwd: dir, encoding: 'utf8', env: testEnvironment(dir, { BATON_CODEX: fakeCodex, CLAUDE_CONFIG_DIR: '/must-not-be-resolved' }),
     });
     assert.equal(result.status, 2, result.stderr);
-    assert.match(result.stderr, /not implemented/);
+    assert.match(result.stderr, args[0] === 'usage' ? /requires an explicit --sessions-dir/ : /not implemented/);
     assert.equal(existsSync(marker), false);
     assert.equal(existsSync(path.join(dir, '.baton')), false);
   }
@@ -159,7 +160,7 @@ test('Claude global install/doctor/clean stay within fake home and ignore CODEX_
   writeFileSync(sentinel, 'untouched Codex');
   const cli = path.join(import.meta.dirname, '..', 'src', 'cli', 'main.ts');
   const invoke = (...args: string[]) => spawnSync(process.execPath, [cli, '--platform', 'claude', ...args], {
-    cwd, encoding: 'utf8', env: { ...process.env, HOME: home, CODEX_HOME: codexHome, CLAUDE_CONFIG_DIR: '' },
+    cwd, encoding: 'utf8', env: testEnvironment(cwd, { HOME: home, CODEX_HOME: codexHome, CLAUDE_CONFIG_DIR: '' }),
   });
   let result = invoke('init', '--global', '--yes');
   assert.equal(result.status, 0, result.stderr);

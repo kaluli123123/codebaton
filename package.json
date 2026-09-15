@@ -1,7 +1,7 @@
 {
   "name": "codebaton",
   "version": "0.1.0",
-  "description": "Pass the baton between models, inside one coding agent. Generates native Codex and Claude Code role files with platform-specific model declarations.",
+  "description": "Native role configuration and evidence checks for Codex or Claude Code.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
@@ -14,6 +14,8 @@
     "THIRD_PARTY_NOTICES.md",
     "docs/i18n",
     "docs/dual-platform-guide.md",
+    "docs/manual-handoff.md",
+    "docs/evidence-and-compatibility.md",
     "docs/ROADMAP.md",
     "CONTRIBUTING.md",
     "SECURITY.md"
@@ -23,7 +25,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node scripts/test.mjs",
     "baton": "node src/cli/main.ts",
     "prepack": "npm run build"
   },
