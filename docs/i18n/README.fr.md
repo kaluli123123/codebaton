@@ -1,5 +1,7 @@
 # CodeBaton
 
+> **Ce projet a été archivé le 2026-12-22 et n’est plus maintenu.** Les problèmes connus et les alternatives figurent dans le [README en anglais](../../README.md).
+
 **Configuration de rôles natifs et vérification des preuves pour Codex ou Claude Code.**
 
 [![CI](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml/badge.svg)](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml)

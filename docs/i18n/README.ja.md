@@ -1,5 +1,7 @@
 # CodeBaton
 
+> **このプロジェクトは 2026-12-22 にアーカイブされ、今後メンテナンスされません。** 既知の問題と代替ツールは[英語版 README](../../README.md)をご覧ください。
+
 **Codex または Claude Code 向けのネイティブなロール設定と証拠のチェック。**
 
 [![CI](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml/badge.svg)](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml)

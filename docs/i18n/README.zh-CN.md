@@ -1,5 +1,7 @@
 # CodeBaton
 
+> **本项目已于 2026-12-22 归档，不再维护。** 已知问题和替代工具见[英文 README](../../README.md)。
+
 **为 Codex 或 Claude Code 提供原生角色配置与证据检查。**
 
 [![CI](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml/badge.svg)](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml)

@@ -1,5 +1,13 @@
 # CodeBaton
 
+> **Archived on 2026-12-22. This project is no longer maintained.**
+>
+> - By default, `baton doctor` checks files only. `ok` does not mean that a role was loaded or that its model is available. Codex skips project roles in untrusted projects, and `doctor` does not detect that.
+> - Claude Code commands stop with an error when `CLAUDE_CONFIG_DIR` is set.
+> - Last checked versions: Codex 0.179.0 (role loading only) and Claude Code 2.1.270 (generated file format only).
+> - Alternatives: [agnix](https://github.com/agent-sh/agnix) checks agent configuration files, [rulesync](https://github.com/dyoshikawa/rulesync) generates them, and `/tasks` in Claude Code shows the model a subagent is running on. We have not tested agnix or rulesync.
+> - The npm package named `codebaton` is an unrelated project.
+
 **Native role configuration and evidence checks for Codex or Claude Code.**
 
 [![CI](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml/badge.svg)](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml)

@@ -1,5 +1,7 @@
 # CodeBaton
 
+> **이 프로젝트는 2026-12-22에 보관 처리되었으며 더 이상 유지 관리되지 않습니다.** 알려진 문제와 대체 도구는 [영문 README](../../README.md)를 참고하세요.
+
 **Codex 또는 Claude Code를 위한 네이티브 역할 설정과 증거 검사.**
 
 [![CI](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml/badge.svg)](https://github.com/kaluli123123/codebaton/actions/workflows/ci.yml)
